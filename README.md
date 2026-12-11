@@ -2,7 +2,7 @@
 
 A multi-user to-do application built for the ATF AI Challenge. The app gives each user a private workspace of lists and tasks, with a dashboard, Today and Upcoming views, and dark/light appearance preferences.
 
-**Current status:** Phase 1 (design-system foundation). Functional requirements are tracked in [CHECKLIST.md](./CHECKLIST.md); none are marked complete until implemented and tested.
+**Current status:** Supabase foundation (design system complete; database schema, RLS and RPCs added). Functional requirements are tracked in [CHECKLIST.md](./CHECKLIST.md); none are marked complete until implemented and tested.
 
 ## Features
 
@@ -23,7 +23,7 @@ A multi-user to-do application built for the ATF AI Challenge. The app gives eac
 | Backend | Supabase PostgreSQL and Supabase Auth |
 | Hosting | Vercel (frontend), GitHub (source) |
 
-There is no separate Express/FastAPI server: the frontend talks to Supabase with the public anon key, and RLS is the only access control. The service-role key is never shipped to the browser.
+There is no separate Express/FastAPI server: the frontend talks to Supabase with the public publishable (anon) key, and RLS is the only access control. The service-role key is never shipped to the browser.
 
 ## Repository layout
 
@@ -61,7 +61,7 @@ npm run lint         # oxlint
 npm run theme:build  # regenerate Astryx theme CSS/JS from theme sources
 ```
 
-Supabase SQL and configuration live in `backend/supabase/`. Local Supabase setup instructions are in `backend/supabase/README.md`; no credentials are committed.
+Copy `frontend/.env.example` to `frontend/.env.local` and enter your Supabase project URL and publishable key locally. The client validates both variables and fails with a clear message if they are missing. SQL migrations and the database verification script live in `backend/supabase/`; dashboard-only settings (email confirmation, redirect URLs, judge account) are documented in `backend/supabase/README.md`. No credentials are committed.
 
 ## Testing
 
@@ -71,6 +71,6 @@ Unit and component tests use Vitest and Testing Library; end-to-end tests use Pl
 
 - Vercel project: Root Directory `frontend`, Framework Vite, build `npm run build`, output `dist`.
 - `frontend/vercel.json` rewrites SPA routes to `/index.html`.
-- Two environment variables are used in Production and Preview: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Copy `frontend/.env.example` to `frontend/.env.local` for local development.
+- Two environment variables are used in Production and Preview: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Copy `frontend/.env.example` to `frontend/.env.local` for local development.
 - Supabase Auth redirect URLs include the production site URL and a wildcard allowlist for Vercel preview deployments; email confirmation is enabled for normal signup.
 - A judge account is pre-created and verified in the target Supabase Auth project. Its credentials are delivered outside the repository and are only used by end-to-end tests via CI secrets.

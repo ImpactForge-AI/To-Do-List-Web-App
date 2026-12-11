@@ -1,11 +1,10 @@
-import {useEffect, useState} from 'react';
-import {Card} from '@astryxdesign/core/Card';
-import {Heading} from '@astryxdesign/core/Heading';
-import {VStack} from '@astryxdesign/core/Stack';
-import {Text} from '@astryxdesign/core/Text';
 import {Theme} from '@astryxdesign/core/theme';
-import {Brand} from '../components/ui/Brand';
+import {useEffect, useState} from 'react';
+import {BrowserRouter} from 'react-router-dom';
+import {SessionProvider} from '../modules/session/provider';
+import {supabaseSessionAdapter} from '../modules/session/supabase';
 import {applyTheme, getThemeProps, resolveTheme} from '../modules/theme';
+import {AppRoutes} from './routes';
 
 export default function App() {
   const [systemDark, setSystemDark] = useState(() =>
@@ -30,25 +29,11 @@ export default function App() {
 
   return (
     <Theme {...getThemeProps(slug)}>
-      <VStack className="atf-app-frame" gap={0} minHeight="100dvh">
-        <VStack
-          className="atf-page"
-          gap={4}
-          padding={6}
-          hAlign="center"
-          vAlign="center">
-          <Brand tagline />
-          <Card padding={6}>
-            <VStack gap={2}>
-              <Heading level={1}>To Do List</Heading>
-              <Text type="body" color="secondary">
-                Design-system foundation. Dark is the default; the system
-                preference selects the light theme.
-              </Text>
-            </VStack>
-          </Card>
-        </VStack>
-      </VStack>
+      <BrowserRouter>
+        <SessionProvider adapter={supabaseSessionAdapter}>
+          <AppRoutes />
+        </SessionProvider>
+      </BrowserRouter>
     </Theme>
   );
 }
