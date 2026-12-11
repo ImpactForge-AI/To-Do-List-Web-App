@@ -1,0 +1,849 @@
+/* To Do List — custom surface layer.
+   All colour, spacing, radius, type and motion values come from the Astryx
+   theme tokens defined in src/themes/atf-forest/atfForestTheme.ts. The only
+   literal lengths here are structural widths expressed through tokens. */
+
+/* ------------------------------------------------------------------ base */
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-accent-muted);
+  color: var(--color-text-primary);
+}
+
+/* Confident primary buttons: a hard, offset edge rather than a soft glow. */
+.astryx-button[data-variant='primary'] {
+  border: var(--border-width) solid var(--color-accent);
+  box-shadow:
+    calc(var(--spacing-1) / 2) calc(var(--spacing-1) / 2) 0
+    var(--color-background-body);
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.astryx-button[data-variant='primary']:hover {
+  transform: translateY(calc(var(--spacing-1) / -2));
+  box-shadow: var(--spacing-1) var(--spacing-1) 0 var(--color-background-body);
+}
+
+.astryx-button[data-variant='primary']:active {
+  transform: translate(0);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------- app frame */
+.atf-app-frame {
+  /* Height is content-driven to avoid 100dvh viewport-address-bar
+     oscillation on mobile. The body background matches so there's
+     no visible gap when the frame is shorter than the viewport. */
+  background: var(--color-background-body);
+}
+
+.atf-app-frame .astryx-app-shell {
+  background: var(--color-background-body);
+}
+
+/* Selective glass: the floating top bar only. Content stays solid. */
+.atf-app-frame .astryx-app-shell-header,
+.atf-app-frame .astryx-top-nav {
+  background: var(--atf-glass-strong);
+  backdrop-filter: blur(var(--atf-blur));
+  -webkit-backdrop-filter: blur(var(--atf-blur));
+  border-bottom: var(--border-width) solid var(--atf-border-soft);
+  box-shadow: inset 0 var(--border-width) 0 var(--atf-border-soft);
+}
+
+.atf-app-frame .astryx-app-shell-sidenav {
+  background: var(--color-background-surface);
+  border-right: var(--border-width) solid var(--atf-border-soft);
+}
+
+.atf-app-frame .astryx-side-nav-section-title {
+  color: var(--color-text-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.atf-app-frame .astryx-side-nav-item[data-selected='true'] {
+  background: var(--color-accent-muted);
+  box-shadow: inset calc(var(--spacing-1) / 2) 0 0 var(--color-accent);
+}
+
+.atf-header-brand-short {
+  display: none;
+}
+
+.atf-header-search {
+  width: calc(var(--spacing-10) * 9);
+  max-width: 40vw;
+}
+
+.atf-header-search .astryx-text-input,
+.atf-header-search .astryx-text-input * {
+  background: var(--color-background-surface);
+}
+
+.atf-header-actions {
+  flex: 0 0 auto;
+}
+
+.atf-sidebar-profile {
+  background: var(--atf-glass);
+  border: var(--border-width) solid var(--atf-border-strong);
+  border-radius: var(--radius-container);
+  backdrop-filter: blur(var(--atf-blur));
+}
+
+.atf-sidebar-profile-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.atf-list-icon {
+  color: var(--atf-tone-color, var(--color-accent));
+}
+
+/* ------------------------------------------------------------------ brand */
+.atf-brand {
+  align-items: center;
+}
+
+.atf-brand-glyph {
+  width: calc(var(--spacing-6) + var(--spacing-1));
+  height: calc(var(--spacing-6) + var(--spacing-1));
+  flex: 0 0 auto;
+  border-radius: var(--radius-element);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 var(--spacing-1) var(--spacing-3) var(--atf-glow-lime);
+}
+
+.atf-brand-copy {
+  min-width: 0;
+}
+
+.atf-brand-name {
+  letter-spacing: -0.035em;
+}
+
+/* Confident, tracked labels: soft minimalism with a neo-brutalist voice. */
+.atf-eyebrow {
+  color: var(--color-text-secondary);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* A small floating glass element — glass stays on overlays and accents. */
+.atf-date-pill {
+  width: fit-content;
+  padding: var(--spacing-1) var(--spacing-2);
+  border: var(--border-width) solid var(--atf-border-soft);
+  border-radius: var(--radius-full);
+  background: var(--atf-glass);
+  backdrop-filter: blur(var(--atf-blur));
+  -webkit-backdrop-filter: blur(var(--atf-blur));
+  box-shadow: none;
+}
+
+.atf-date-text {
+  font-size: clamp(var(--font-size-xs), 3vw, var(--text-supporting-size));
+  letter-spacing: 0.02em;
+}
+
+.atf-date-pill .atf-eyebrow {
+  letter-spacing: 0.08em;
+}
+
+/* --------------------------------------------------------------- dashboard */
+.atf-page {
+  width: 100%;
+  max-width: var(--atf-content-max);
+  margin-inline: auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* One responsive gutter owner for every page inside the shell. */
+.atf-app-frame .astryx-layout-content {
+  padding-inline: var(--spacing-6) !important;
+  padding-block: var(--spacing-5) !important;
+}
+
+.atf-welcome {
+  align-items: flex-end;
+  gap: var(--spacing-3);
+}
+
+.atf-header-copy {
+  gap: var(--spacing-1) !important;
+}
+
+/* Fluid type keeps hierarchy without oversized headings on small screens. */
+.atf-page .astryx-heading[data-level='1'],
+.atf-auth-wrap .astryx-heading[data-level='1'] {
+  font-size: clamp(
+    var(--text-heading-2-size),
+    7vw,
+    var(--text-heading-1-size)
+  ) !important;
+}
+
+.atf-page .astryx-heading[data-level='2'] {
+  font-size: clamp(
+    var(--font-size-lg),
+    5vw,
+    var(--text-heading-2-size)
+  ) !important;
+}
+
+.atf-page .astryx-heading[data-level='3'] {
+  font-size: clamp(
+    var(--font-size-lg),
+    4.5vw,
+    var(--text-heading-3-size)
+  ) !important;
+}
+
+.atf-stat-card .astryx-heading[data-level='2'] {
+  font-size: clamp(
+    var(--font-size-xl),
+    5vw,
+    var(--text-heading-2-size)
+  ) !important;
+}
+
+.atf-stat-content {
+  gap: var(--spacing-2);
+}
+
+/* Two compact columns wherever a phone/tablet can support them. */
+.atf-stats-wrap > .astryx-grid {
+  width: 100%;
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .atf-stats-wrap > .astryx-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 599px) {
+  .atf-stats-wrap > .astryx-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: var(--spacing-2) !important;
+  }
+}
+
+.atf-tone-lime {
+  --atf-tone-color: var(--color-accent);
+  --atf-tone-bg: var(--color-background-green);
+}
+
+.atf-tone-amber {
+  --atf-tone-color: var(--color-warning);
+  --atf-tone-bg: var(--color-background-yellow);
+}
+
+.atf-tone-sky {
+  --atf-tone-color: var(--color-blue);
+  --atf-tone-bg: var(--color-background-blue);
+}
+
+.atf-tone-violet {
+  --atf-tone-color: var(--color-purple);
+  --atf-tone-bg: var(--color-background-purple);
+}
+
+.atf-stat-card > *,
+.atf-list-card-shell > *,
+.atf-progress-panel > *,
+.atf-upcoming-card > * {
+  border: var(--border-width) solid var(--atf-border-soft);
+  box-shadow: var(--shadow-low);
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.atf-stat-icon,
+.atf-list-badge,
+.atf-list-hero-icon {
+  flex: 0 0 auto;
+  background: var(--atf-tone-bg, var(--color-background-green));
+  color: var(--atf-tone-color, var(--color-accent));
+  border-radius: var(--radius-element);
+}
+
+.atf-stat-icon {
+  width: var(--spacing-8);
+  height: var(--spacing-8);
+}
+
+.atf-list-badge {
+  width: var(--spacing-8);
+  height: var(--spacing-8);
+  border-radius: var(--radius-element);
+}
+
+.atf-list-card-copy,
+.atf-list-progress {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.atf-list-count,
+.atf-list-percent,
+.atf-list-progress-label {
+  flex: 0 0 auto;
+}
+
+.atf-list-hero-icon {
+  width: calc(var(--spacing-12) + var(--spacing-2));
+  height: calc(var(--spacing-12) + var(--spacing-2));
+  border-radius: var(--radius-container);
+}
+
+.atf-stat-card:hover > * {
+  transform: translateY(calc(var(--spacing-1) / -2));
+  border-color: var(--atf-border-strong);
+  box-shadow: var(--shadow-med);
+}
+
+.atf-list-card-shell:hover > * {
+  transform: translateY(calc(var(--spacing-1) / -2));
+  border-color: var(--color-accent);
+  box-shadow:
+    calc(var(--spacing-1) / 2) calc(var(--spacing-1) / 2) 0
+    var(--color-background-body);
+}
+
+.atf-upcoming-card > * {
+  border-radius: var(--radius-container);
+}
+
+/* --------------------------------------------------------------- task rows */
+.atf-task-list > * {
+  border-top: var(--border-width) solid var(--atf-border-soft);
+}
+
+.atf-task-list > *:first-child {
+  border-top: 0;
+}
+
+.atf-task-row {
+  border-radius: var(--radius-element);
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+
+.atf-task-row:hover,
+.atf-task-row:focus-within {
+  background: var(--color-overlay-hover);
+}
+
+.atf-task-check {
+  flex: 0 0 auto;
+}
+
+.atf-task-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.atf-task-due {
+  flex: 0 0 auto;
+}
+
+.atf-task-actions {
+  flex: 0 0 auto;
+  opacity: 0.65;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.atf-task-row:hover .atf-task-actions,
+.atf-task-row:focus-within .atf-task-actions {
+  opacity: 1;
+}
+
+/* Touch devices keep actions visible and comfortably tappable. */
+@media (pointer: coarse) {
+  .atf-task-actions {
+    opacity: 1 !important;
+  }
+
+  .atf-task-actions .astryx-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .atf-task-check {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.atf-task-done .atf-task-copy {
+  color: var(--color-text-disabled);
+  text-decoration: line-through;
+}
+
+.atf-task-done .atf-task-due {
+  opacity: 0.6;
+}
+
+.atf-task-list-done {
+  opacity: 0.8;
+}
+
+.atf-task-composer {
+  background: var(--color-background-surface);
+  border: var(--border-width) solid var(--atf-border-strong);
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-low);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.atf-task-composer:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 var(--spacing-1) var(--atf-glow-lime);
+}
+
+.atf-composer-plus {
+  width: calc(var(--spacing-8) + var(--spacing-1));
+  height: calc(var(--spacing-8) + var(--spacing-1));
+  flex: 0 0 auto;
+  border-radius: var(--radius-inner);
+  background: var(--color-accent-muted);
+  color: var(--color-accent);
+}
+
+.atf-task-composer button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.atf-list-header {
+  align-items: center;
+}
+
+.atf-progress-panel > * {
+  border-radius: var(--radius-container);
+  background: var(--color-background-surface);
+}
+
+.atf-view-header {
+  align-items: flex-end;
+}
+
+.atf-view-group + .atf-view-group {
+  padding-top: var(--spacing-5);
+  border-top: var(--border-width) solid var(--atf-border-soft);
+}
+
+/* ------------------------------------------------------------------- auth */
+.atf-auth-stage {
+  background:
+    radial-gradient(circle at 18% 12%, var(--atf-glow-lime), transparent 45%),
+    radial-gradient(circle at 86% 84%, var(--atf-glow-sky), transparent 45%),
+    var(--color-background-body);
+}
+
+.atf-auth-stage-signup {
+  background:
+    radial-gradient(circle at 82% 14%, var(--atf-glow-lime), transparent 45%),
+    radial-gradient(circle at 12% 88%, var(--atf-glow-sky), transparent 45%),
+    var(--color-background-body);
+}
+
+.atf-auth-wrap {
+  position: relative;
+}
+
+.atf-auth-card {
+  position: relative;
+}
+
+.atf-auth-card::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--spacing-8);
+  height: var(--spacing-1);
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+}
+
+.atf-auth-card > * {
+  border: var(--border-width) solid var(--atf-border-strong);
+  box-shadow: var(--atf-shadow-panel);
+}
+
+.atf-auth-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------- responsive */
+/* Tablet and below: the sidebar is a drawer and the header is compact. */
+@media (max-width: 1023px) {
+  .atf-header-search,
+  .atf-header-brand-name,
+  .atf-header-help {
+    display: none;
+  }
+
+  .atf-header-brand-short {
+    display: flex;
+  }
+
+  .atf-header-actions {
+    gap: var(--spacing-1);
+  }
+
+  .atf-app-frame .astryx-layout-content {
+    padding-inline: var(--spacing-5) !important;
+  }
+}
+
+/* Phone: tighter rhythm, two-column compact stats, stacked task composer. */
+@media (max-width: 767px) {
+  .atf-page {
+    gap: var(--spacing-3) !important;
+  }
+
+  .atf-welcome {
+    gap: var(--spacing-2) !important;
+  }
+
+  .atf-app-frame .astryx-layout-content {
+    padding-inline: var(--spacing-4) !important;
+    padding-block: var(--spacing-4) !important;
+  }
+
+  .atf-page > .atf-welcome,
+  .atf-list-header,
+  .atf-profile-header {
+    align-items: flex-start;
+  }
+
+  .atf-stat-note {
+    display: none;
+  }
+
+  .atf-auth-card > * {
+    padding: var(--spacing-6) !important;
+  }
+
+  .atf-auth-card::before {
+    inset-inline: var(--spacing-5);
+  }
+
+  .atf-settings-panel,
+  .atf-profile-header,
+  .atf-avatar-options {
+    width: 100%;
+  }
+
+  .atf-step-number {
+    display: none;
+  }
+
+  .atf-settings-panel .astryx-heading,
+  .atf-settings-panel .astryx-text {
+    overflow-wrap: break-word;
+  }
+}
+
+@media (max-width: 599px) {
+  .atf-stat-card > * {
+    padding: var(--spacing-2) !important;
+  }
+
+  .atf-stat-content {
+    gap: var(--spacing-1) !important;
+  }
+
+  .atf-stat-icon {
+    width: var(--spacing-7);
+    height: var(--spacing-7);
+  }
+
+  .atf-list-card-shell > * {
+    padding: var(--spacing-3) !important;
+  }
+
+  .atf-list-card-content {
+    gap: var(--spacing-2) !important;
+  }
+
+  .atf-list-badge {
+    width: var(--spacing-7);
+    height: var(--spacing-7);
+  }
+
+  .atf-list-progress-label {
+    display: none;
+  }
+
+  .atf-greeting-spark {
+    display: none;
+  }
+
+  .atf-task-due {
+    display: none;
+  }
+
+  .atf-task-row {
+    padding-block: var(--spacing-2) !important;
+  }
+
+  .atf-task-composer .astryx-h-stack,
+  .atf-task-composer .astryx-stack {
+    flex-wrap: wrap;
+  }
+
+  .atf-task-composer button {
+    width: 100%;
+  }
+
+  .atf-list-hero-icon {
+    width: calc(var(--spacing-10) + var(--spacing-2));
+    height: calc(var(--spacing-10) + var(--spacing-2));
+  }
+
+  .atf-seg-icon {
+    display: none;
+  }
+
+  .atf-settings-panel .astryx-segmented-control-item {
+    padding-inline: var(--spacing-1) !important;
+  }
+
+  .atf-settings-panel .astryx-segmented-control-item span {
+    font-size: var(--text-supporting-size) !important;
+  }
+
+  .atf-settings-panel .astryx-segmented-control-item > span:first-child {
+    display: none !important;
+  }
+}
+
+/* Small phone: 320–374px keeps readable type but reclaims every gutter. */
+@media (max-width: 374px) {
+  .atf-app-frame .astryx-layout-content {
+    padding-inline: var(--spacing-3) !important;
+    padding-block: var(--spacing-3) !important;
+  }
+
+  .atf-page {
+    gap: var(--spacing-2) !important;
+  }
+
+  .atf-stat-icon {
+    width: var(--spacing-6);
+    height: var(--spacing-6);
+  }
+}
+
+/* ------------------------------------------------- account & auth extras */
+.atf-demo-hint {
+  color: var(--color-text-secondary);
+}
+
+.atf-password-guidance {
+  width: 100%;
+  background: var(--color-background-surface);
+  border: var(--border-width) solid var(--atf-border-soft);
+  border-radius: var(--radius-element);
+}
+
+.atf-success-mark {
+  width: calc(var(--spacing-12) + var(--spacing-2));
+  height: calc(var(--spacing-12) + var(--spacing-2));
+  border-radius: var(--radius-container);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow:
+    calc(var(--spacing-1) / 2) calc(var(--spacing-1) / 2) 0
+    var(--color-background-body);
+}
+
+.atf-success-detail {
+  width: 100%;
+  background: var(--color-background-surface);
+  border: var(--border-width) solid var(--atf-border-soft);
+  border-radius: var(--radius-element);
+}
+
+.atf-welcome-step {
+  width: 100%;
+  padding: var(--spacing-3);
+  background: var(--color-background-surface);
+  border: var(--border-width) solid var(--atf-border-soft);
+  border-radius: var(--radius-element);
+}
+
+.atf-step-number {
+  margin-inline-start: auto;
+}
+
+.atf-profile-page,
+.atf-settings-page {
+  max-width: calc(var(--atf-content-max) - var(--spacing-8) * 4);
+}
+
+.atf-profile-overview > *,
+.atf-profile-panel > *,
+.atf-settings-panel > * {
+  border: var(--border-width) solid var(--atf-border-soft);
+  border-radius: var(--radius-container);
+}
+
+.atf-profile-header {
+  width: 100%;
+}
+
+.atf-profile-identity {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.atf-info-row {
+  padding-block: var(--spacing-2);
+}
+
+.atf-info-row + .atf-info-row {
+  border-top: var(--border-width) solid var(--atf-border-soft);
+}
+
+.atf-info-icon {
+  width: calc(var(--spacing-8) + var(--spacing-1));
+  height: calc(var(--spacing-8) + var(--spacing-1));
+  flex: 0 0 auto;
+  border-radius: var(--radius-inner);
+  background: var(--color-background-muted);
+  color: var(--color-icon-secondary);
+}
+
+.atf-avatar-option {
+  min-width: calc(var(--spacing-10) * 2 + var(--spacing-4));
+  border: var(--border-width) solid var(--atf-border-strong);
+  border-radius: var(--radius-element);
+  cursor: pointer;
+}
+
+.atf-avatar-option.is-selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-muted);
+}
+
+.atf-settings-layout {
+  width: 100%;
+}
+
+.atf-settings-rail {
+  position: sticky;
+  inset-block-start: var(--atf-topbar-height);
+  flex: 0 0 var(--atf-sidebar-width);
+  width: var(--atf-sidebar-width);
+  padding: var(--spacing-3);
+  background: var(--color-background-surface);
+  border: var(--border-width) solid var(--atf-border-soft);
+  border-radius: var(--radius-container);
+}
+
+.atf-settings-panel {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+
+.atf-settings-note {
+  padding: var(--spacing-3);
+  background: var(--color-background-muted);
+  border-radius: var(--radius-element);
+}
+
+/* Labels wrap instead of being clipped when the rail or a segment is narrow. */
+.atf-settings-rail .astryx-button > span:first-child {
+  white-space: normal !important;
+  line-height: var(--text-supporting-leading);
+}
+
+
+/* Tablet: replace the sticky vertical rail with an equal-width horizontal row. */
+@media (max-width: 1023px) {
+  .atf-settings-layout {
+    flex-direction: column;
+  }
+
+  .atf-settings-rail {
+    position: static;
+    flex: 1 1 auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    padding: var(--spacing-2);
+  }
+
+  .atf-settings-rail > :first-child {
+    width: 100%;
+  }
+
+  .atf-settings-rail .astryx-button {
+    width: auto !important;
+    flex: 1 1 auto;
+    min-width: calc(var(--spacing-10) * 2);
+  }
+}
+
+/* Phone: a compact two-column selector grid with no clipped labels. */
+@media (max-width: 599px) {
+  .atf-settings-rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-2);
+  }
+
+  .atf-settings-rail > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .atf-settings-rail .astryx-button {
+    width: 100% !important;
+    min-width: 0;
+  }
+}
+
+/* Density preference is applied after responsive rules so it wins when on. */
+.atf-density-compact .atf-page {
+  gap: var(--spacing-3) !important;
+}
+
+.atf-density-compact .atf-stat-card > * {
+  padding: var(--spacing-3) !important;
+}
+
+.atf-density-compact .atf-task-row {
+  padding-block: var(--spacing-2) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

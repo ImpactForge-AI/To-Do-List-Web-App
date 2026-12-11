@@ -1,0 +1,88 @@
+# To Do List — public repository ignore rules.
+# Patterns apply at the root and in nested directories (frontend/, backend/).
+
+# Dependencies
+node_modules/
+.pnp/
+.pnp.*
+
+# Build output, caches and generated files
+dist/
+dist-ssr/
+build/
+*.tsbuildinfo
+.cache/
+.eslintcache
+.stylelintcache
+.parcel-cache/
+.vite/
+
+# Environment secrets (committed examples stay trackable)
+.env
+.env.*
+!.env.example
+*.local
+
+# Supabase local state and temporary database data
+backend/supabase/.env
+backend/supabase/.branches/
+backend/supabase/.temp/
+*.dump
+*.db
+*.sqlite
+*.sqlite3
+
+# Vercel local configuration
+.vercel/
+
+# Test reports and coverage
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Logs and temporary files
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.bak
+*.backup
+*.old
+*.orig
+*.tmp
+*.temp
+~*
+
+# Backups, exports and development-only assets
+backups/
+exports/
+screenshots/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# Internal planning documents and development-only documentation (local only)
+docs/
+
+# Agent instructions not required in the public repository
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+
+# Editors and OS clutter
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
