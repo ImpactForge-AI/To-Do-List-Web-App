@@ -1,18 +1,23 @@
 import {Navigate, Route, Routes} from 'react-router-dom';
 import {GuestOnly, RequireAuth} from '../components/auth/Guards';
 import AuthCallback from '../pages/AuthCallback';
+import Dashboard from '../pages/Dashboard';
 import ForgotPassword from '../pages/ForgotPassword';
-import Home from '../pages/Home';
+import ListDetails from '../pages/ListDetails';
 import Login from '../pages/Login';
 import RegistrationSuccess from '../pages/RegistrationSuccess';
 import ResetPassword from '../pages/ResetPassword';
 import Signup from '../pages/Signup';
+import {Today, Upcoming} from '../pages/TasksView';
 import Welcome from '../pages/Welcome';
 
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
+      <Route path="/" element={<RequireAuth><Dashboard /></RequireAuth>} />
+      <Route path="/today" element={<RequireAuth><Today /></RequireAuth>} />
+      <Route path="/upcoming" element={<RequireAuth><Upcoming /></RequireAuth>} />
+      <Route path="/lists/:listId" element={<RequireAuth><ListDetails /></RequireAuth>} />
       <Route path="/welcome" element={<RequireAuth><Welcome /></RequireAuth>} />
       <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
       <Route path="/signup" element={<GuestOnly><Signup /></GuestOnly>} />

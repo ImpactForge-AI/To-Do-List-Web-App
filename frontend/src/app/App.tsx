@@ -4,6 +4,8 @@ import {BrowserRouter} from 'react-router-dom';
 import {SessionProvider} from '../modules/session/provider';
 import {supabaseSessionAdapter} from '../modules/session/supabase';
 import {applyTheme, getThemeProps, resolveTheme} from '../modules/theme';
+import {WorkspaceProvider} from '../modules/workspace/provider';
+import {supabaseWorkspaceAdapter} from '../modules/workspace/supabase';
 import {AppRoutes} from './routes';
 
 export default function App() {
@@ -31,7 +33,9 @@ export default function App() {
     <Theme {...getThemeProps(slug)}>
       <BrowserRouter>
         <SessionProvider adapter={supabaseSessionAdapter}>
-          <AppRoutes />
+          <WorkspaceProvider adapter={supabaseWorkspaceAdapter}>
+            <AppRoutes />
+          </WorkspaceProvider>
         </SessionProvider>
       </BrowserRouter>
     </Theme>

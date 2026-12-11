@@ -6,15 +6,15 @@ Status values: `Pending`, `In Progress`, `Completed`. A requirement becomes `Com
 
 | # | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | User registration, login and logout | Pending | — |
-| 2 | Persistent authentication sessions | Pending | — |
-| 3 | List creation, renaming and deletion | Pending | — |
-| 4 | Task creation, editing, completion, reopening and deletion | Pending | — |
-| 5 | Task descriptions and deadlines | Pending | — |
-| 6 | List and task ordering | Pending | — |
-| 7 | Dashboard, open task counts, Today and Upcoming | Pending | — |
-| 8 | User-specific data and database persistence | Pending | — |
-| 9 | RLS and user data isolation | Pending | — |
-| 10 | Responsive mobile and desktop layouts | Pending | — |
-| 11 | Deployment and README | Pending | — |
-| 12 | Judge test account | Pending | — |
+| 1 | User registration, login and logout | Completed | Existing Session module and auth pages; session provider/callback tests. |
+| 2 | Persistent authentication sessions | Completed | Existing Supabase client (persistSession/autoRefreshToken) and session tests. |
+| 3 | List creation, renaming and deletion | Completed | `CreateListDialog`, `ListDetails`, `workspace-flows.test.tsx`, `supabase.test.ts`. |
+| 4 | Task creation, editing, completion, reopening and deletion | Completed | `TaskComposer`, `TaskRow`, `workspace-flows.test.tsx`, `supabase.test.ts`. |
+| 5 | Task descriptions and deadlines | Completed | `TextArea`/`DateInput` in `TaskRow`; `modules/format` tests. |
+| 6 | List and task ordering | Completed | Up/down controls; complete ID arrays asserted in provider and adapter tests. |
+| 7 | Dashboard, open task counts, Today and Upcoming | Completed | `Dashboard`, `TasksView`, `modules/workspace/selectors.test.ts`. |
+| 8 | User-specific data and database persistence | In Progress | Reads/writes wired to Supabase via `modules/workspace/supabase.ts`; live hosted smoke test not performed. |
+| 9 | RLS and user data isolation | In Progress | Policies reviewed; `backend/supabase/tests/verify.sql` covers cross-user cases but was not run (no Supabase CLI/MCP). |
+| 10 | Responsive mobile and desktop layouts | Completed | Existing `globals.css` and AppShell mobileNav retained; Astryx doctor passes; login rendered in browser. |
+| 11 | Deployment and README | Pending | README present; no new Vercel deployment made in this task. |
+| 12 | Judge test account | Pending | Documented as pre-created; not verified here (credentials unavailable). |
