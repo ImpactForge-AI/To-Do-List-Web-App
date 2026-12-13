@@ -1,0 +1,102 @@
+import {cleanup, render, screen} from '@testing-library/react';
+import {MemoryRouter} from 'react-router-dom';
+import type {ReactNode} from 'react';
+import {afterEach, describe, expect, it} from 'vitest';
+import type {ProfileAdapter} from '../modules/profile/context';
+import {ProfileProvider} from '../modules/profile/provider';
+import type {Profile} from '../modules/profile/types';
+import type {SessionAdapter} from '../modules/session/context';
+import {SessionProvider} from '../modules/session/provider';
+import {ThemeProvider} from '../modules/theme/provider';
+import type {WorkspaceAdapter} from '../modules/workspace/context';
+import {WorkspaceProvider} from '../modules/workspace/provider';
+import type {WorkspaceData} from '../modules/workspace/types';
+import Dashboard from './Dashboard';
+import Signup from './Signup';
+
+afterEach(cleanup);
+
+const profile: Profile = {
+  id: 'u1', name: 'Jordan Lee',
+  createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+};
+const workspaceData: WorkspaceData = {
+  lists: [{
+    id: 'l1', userId: 'u1', name: 'Home', description: null, position: 1,
+    createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+  }],
+  tasks: [],
+};
+const session: SessionAdapter = {
+  getSession: async () => ({id: 'u1', email: 'jordan@example.com', name: 'test1'}),
+  onChange: () => () => {},
+  signIn: async () => ({ok: true}),
+  signUp: async () => ({ok: true, confirmationRequired: true}),
+  signOut: async () => {},
+  resendConfirmation: async () => ({ok: true}),
+  sendPasswordReset: async () => ({ok: true}),
+  updatePassword: async () => ({ok: true}),
+  exchangeCodeForSession: async () => ({ok: true}),
+  verifyOtp: async () => ({ok: true}),
+};
+const workspace: WorkspaceAdapter = {
+  load: async () => workspaceData,
+  createList: async () => ({ok: true, value: workspaceData.lists[0]}),
+  updateList: async () => ({ok: true, value: workspaceData.lists[0]}),
+  deleteList: async () => ({ok: true, value: undefined}),
+  moveList: async () => ({ok: true, value: undefined}),
+  createTask: async () => ({ok: true, value: {} as never}),
+  updateTask: async () => ({ok: true, value: {} as never}),
+  deleteTask: async () => ({ok: true, value: undefined}),
+  setTaskComplete: async () => ({ok: true, value: {} as never}),
+  moveTask: async () => ({ok: true, value: undefined}),
+};
+const profileAdapter = (overrides: Partial<ProfileAdapter> = {}): ProfileAdapter => ({
+  load: async () => profile,
+  updateName: async () => ({ok: true, value: profile}),
+  ...overrides,
+});
+const renderWith = (page: ReactNode, profileFixture: ProfileAdapter = profileAdapter()) =>
+  render(
+    <ThemeProvider>
+      <MemoryRouter>
+        <SessionProvider adapter={session}>
+          <ProfileProvider adapter={profileFixture}>
+            <WorkspaceProvider adapter={workspace}>{page}</WorkspaceProvider>
+          </ProfileProvider>
+        </SessionProvider>
+      </MemoryRouter>
+    </ThemeProvider>,
+  );
+
+describe('dashboard feedback fixes', () => {
+  it('has one New list action, no Lists stat and greets by the profile name', async () => {
+    renderWith(<Dashboard />);
+    expect(await screen.findByRole('heading', {name: /Jordan/})).toBeTruthy();
+    expect(screen.queryByText('test1')).toBeNull();
+    expect(screen.queryByText('Lists')).toBeNull();
+    expect(screen.getAllByRole('button', {name: 'New list'})).toHaveLength(1);
+    expect(screen.getByRole('heading', {name: 'Your lists'})).toBeTruthy();
+  });
+
+  it('waits for the profile before rendering a name fallback', async () => {
+    renderWith(<Dashboard />, profileAdapter({load: () => new Promise(() => {})}));
+    expect(screen.getByText('Loading your workspace…')).toBeTruthy();
+    expect(screen.queryByRole('heading', {name: /test1/})).toBeNull();
+  });
+});
+
+describe('signup feedback fixes', () => {
+  it('stacks the password fields and uses a dark subtitle colour', () => {
+    renderWith(<Signup />);
+    expect(screen.getByText('A calm place for everything on your mind.')
+      .getAttribute('data-color')).toBe('primary');
+
+    const password = screen.getByPlaceholderText('At least 6 characters');
+    const confirm = screen.getByPlaceholderText('Repeat password');
+    const passwordField = password.closest('.atf-auth-field');
+    const confirmField = confirm.closest('.atf-auth-field');
+    expect(passwordField?.parentElement).toBe(confirmField?.parentElement);
+    expect(passwordField?.parentElement?.getAttribute('data-direction')).toBe('vertical');
+  });
+});

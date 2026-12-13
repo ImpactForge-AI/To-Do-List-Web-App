@@ -5,7 +5,9 @@ import Dashboard from '../pages/Dashboard';
 import ForgotPassword from '../pages/ForgotPassword';
 import ListDetails from '../pages/ListDetails';
 import Login from '../pages/Login';
+import Profile from '../pages/Profile';
 import RegistrationSuccess from '../pages/RegistrationSuccess';
+import Settings from '../pages/Settings';
 import ResetPassword from '../pages/ResetPassword';
 import Signup from '../pages/Signup';
 import {Today, Upcoming} from '../pages/TasksView';
@@ -18,6 +20,8 @@ export function AppRoutes() {
       <Route path="/today" element={<RequireAuth><Today /></RequireAuth>} />
       <Route path="/upcoming" element={<RequireAuth><Upcoming /></RequireAuth>} />
       <Route path="/lists/:listId" element={<RequireAuth><ListDetails /></RequireAuth>} />
+      <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+      <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
       <Route path="/welcome" element={<RequireAuth><Welcome /></RequireAuth>} />
       <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
       <Route path="/signup" element={<GuestOnly><Signup /></GuestOnly>} />

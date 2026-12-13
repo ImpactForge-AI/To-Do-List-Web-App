@@ -18,3 +18,4 @@ Status values: `Pending`, `In Progress`, `Completed`. A requirement becomes `Com
 | 10 | Responsive mobile and desktop layouts | Completed | Existing `globals.css` and AppShell mobileNav retained; Astryx doctor passes; login rendered in browser. |
 | 11 | Deployment and README | Pending | README present; no new Vercel deployment made in this task. |
 | 12 | Judge test account | Pending | Documented as pre-created; not verified here (credentials unavailable). |
+| 13 | Profile and settings (name, theme, password) | Completed | `modules/profile`, `modules/preferences`, `modules/theme/provider`, `pages/Profile`, `pages/Settings`; 19 new tests passing. |

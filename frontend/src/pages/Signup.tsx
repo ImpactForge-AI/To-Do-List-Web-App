@@ -59,7 +59,7 @@ export default function Signup() {
           <VStack gap={5}>
             <VStack gap={1}>
               <Heading level={1} accessibilityLevel={1}>Create your account</Heading>
-              <Text type="body" color="secondary">A calm place for everything on your mind.</Text>
+              <Text type="body" color="primary">A calm place for everything on your mind.</Text>
             </VStack>
 
             {error ? (
@@ -90,7 +90,7 @@ export default function Signup() {
                 autoComplete="email"
                 status={attempted && errors.email ? {type: 'error', message: errors.email} : undefined}
               />
-              <HStack gap={3} wrap="wrap">
+              <VStack gap={3}>
                 <VStack className="atf-auth-field" gap={0}>
                   <PasswordField
                     label="Password"
@@ -119,7 +119,7 @@ export default function Signup() {
                     }
                   />
                 </VStack>
-              </HStack>
+              </VStack>
               <VStack gap={1} padding={3} className="atf-password-guidance">
                 {requirement(requirements.length, 'At least 6 characters')}
                 {requirement(requirements.number, 'One number')}

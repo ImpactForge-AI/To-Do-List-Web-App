@@ -1,6 +1,5 @@
 import {Avatar} from '@astryxdesign/core/Avatar';
 import {Banner} from '@astryxdesign/core/Banner';
-import {Button} from '@astryxdesign/core/Button';
 import {Divider} from '@astryxdesign/core/Divider';
 import {DropdownMenu} from '@astryxdesign/core/DropdownMenu';
 import {Icon} from '@astryxdesign/core/Icon';
@@ -21,11 +20,14 @@ import {
   LogOut,
   MoreHorizontal,
   Plus,
+  Settings2,
   SunMedium,
+  UserRound,
 } from 'lucide-react';
 import type {MouseEvent as ReactMouseEvent} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {iconFor, toneFor} from '../../modules/format';
+import {useProfile} from '../../modules/profile/context';
 import {useSession} from '../../modules/session/context';
 import {taskCounts} from '../../modules/workspace/selectors';
 import {useWorkspace} from '../../modules/workspace/context';
@@ -33,6 +35,8 @@ import {CreateListDialog} from '../lists/CreateListDialog';
 
 export function AppSidebar() {
   const {user, signOut} = useSession();
+  const {data: profile} = useProfile();
+  const displayName = profile?.name ?? user?.name ?? 'Your account';
   const {data, error, moveList} = useWorkspace();
   const location = useLocation();
   const navigate = useNavigate();
@@ -54,30 +58,15 @@ export function AppSidebar() {
           headingHref="/"
         />
       }
-      topContent={
-        <VStack gap={2} width="100%">
-          {error ? (
-            <Banner status="error" title="Workspace problem" description={error} />
-          ) : null}
-          <CreateListDialog
-            trigger={open => (
-              <Button
-                label="New list"
-                icon={<Plus size={16} />}
-                variant="primary"
-                width="100%"
-                onClick={open}
-              />
-            )}
-          />
-        </VStack>
-      }
+      topContent={error ? (
+        <Banner status="error" title="Workspace problem" description={error} />
+      ) : undefined}
       footer={
         <VStack className="atf-sidebar-profile" gap={2} padding={3}>
           <HStack gap={3} vAlign="center">
-            <Avatar name={user?.name ?? 'User'} size={36} />
+            <Avatar name={displayName} size={36} />
             <VStack gap={0} className="atf-sidebar-profile-copy">
-              <Text weight="semibold" size="sm">{user?.name ?? 'Your account'}</Text>
+              <Text weight="semibold" size="sm">{displayName}</Text>
               <Text type="supporting" color="secondary">Personal workspace</Text>
             </VStack>
             <DropdownMenu
@@ -94,6 +83,9 @@ export function AppSidebar() {
                 />
               )}
               items={[
+                {label: 'Profile', icon: <UserRound size={16} />, onClick: () => navigate('/profile')},
+                {label: 'Settings', icon: <Settings2 size={16} />, onClick: () => navigate('/settings')},
+                {type: 'divider'},
                 {
                   label: 'Sign out',
                   icon: <LogOut size={16} />,

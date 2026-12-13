@@ -25,14 +25,16 @@ import {ListCard} from '../components/lists/ListCard';
 import {TaskComposer} from '../components/tasks/TaskComposer';
 import {TaskRow} from '../components/tasks/TaskRow';
 import {PageState, WorkspaceError, WorkspaceLoading} from '../components/ui/WorkspaceStatus';
+import {useProfile} from '../modules/profile/context';
 import {useSession} from '../modules/session/context';
 import {useWorkspace} from '../modules/workspace/context';
 import {filterTasks, taskCounts} from '../modules/workspace/selectors';
 
 export default function Dashboard() {
   const {user} = useSession();
+  const {status: profileStatus, data: profile} = useProfile();
   const {status, data, error, refresh} = useWorkspace();
-  const firstName = (user?.name ?? 'there').split(' ')[0];
+  const firstName = (profile?.name ?? user?.name ?? 'there').split(' ')[0];
   const [now] = useState(() => new Date());
   const hour = now.getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
@@ -40,7 +42,7 @@ export default function Dashboard() {
     weekday: 'long', day: 'numeric', month: 'long',
   }).format(now);
 
-  if (status !== 'ready' || !data) {
+  if (profileStatus === 'loading' || status !== 'ready' || !data) {
     return (
       <AppLayout>
         <PageState>
@@ -65,7 +67,6 @@ export default function Dashboard() {
     {label: 'Active', value: counts.active, note: 'Still to do', icon: Sparkles, tone: 'sky'},
     {label: 'Completed', value: counts.completed, note: 'Nice work so far', icon: CheckCheck, tone: 'amber'},
     {label: 'Overdue', value: counts.overdue, note: 'Need your attention', icon: CircleAlert, tone: 'violet'},
-    {label: 'Lists', value: lists.length, note: 'Organised your way', icon: Layers3, tone: 'violet'},
   ];
 
   return (
