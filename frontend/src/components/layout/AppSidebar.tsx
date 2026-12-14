@@ -37,7 +37,7 @@ export function AppSidebar() {
   const {user, signOut} = useSession();
   const {data: profile} = useProfile();
   const displayName = profile?.name ?? user?.name ?? 'Your account';
-  const {data, error, moveList} = useWorkspace();
+  const {status, data, error, moveList} = useWorkspace();
   const location = useLocation();
   const navigate = useNavigate();
   const lists = [...(data?.lists ?? [])].sort((a, b) => a.position - b.position);
@@ -124,7 +124,7 @@ export function AppSidebar() {
       <Divider />
       <SideNavSection
         title="Your lists"
-        endContent={
+        endContent={status === 'ready' && lists.length > 0 ? (
           <CreateListDialog
             trigger={open => (
               <IconButton
@@ -137,7 +137,7 @@ export function AppSidebar() {
               />
             )}
           />
-        }>
+        ) : undefined}>
         {lists.map((list, index) => (
           <SideNavItem
             key={list.id}

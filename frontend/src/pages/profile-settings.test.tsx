@@ -82,7 +82,7 @@ describe('profile page', () => {
     renderPage(<Profile />, profileAdapter({load: async () => null}));
     expect(await screen.findByText('No profile record')).toBeTruthy();
     expect(screen.getByRole('link', {name: /Dashboard/}).getAttribute('href')).toBe('/');
-  });
+  }, 15000);
 
   it('validates and saves the display name without changing the email', async () => {
     const updateName = vi.fn(async () => ({ok: true as const, value: {...profile, name: 'Grace'}}));

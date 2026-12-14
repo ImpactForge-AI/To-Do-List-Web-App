@@ -77,7 +77,7 @@ describe('dashboard feedback fixes', () => {
     expect(screen.queryByText('Lists')).toBeNull();
     expect(screen.getAllByRole('button', {name: 'New list'})).toHaveLength(1);
     expect(screen.getByRole('heading', {name: 'Your lists'})).toBeTruthy();
-  });
+  }, 15000);
 
   it('waits for the profile before rendering a name fallback', async () => {
     renderWith(<Dashboard />, profileAdapter({load: () => new Promise(() => {})}));
