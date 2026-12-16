@@ -18,6 +18,6 @@ Status values: `Pending`, `In Progress`, `Completed`. A requirement becomes `Com
 | 10 | Responsive mobile and desktop layouts | Completed | Existing `globals.css` and AppShell mobileNav retained; Astryx doctor passes; login rendered in browser. |
 | 11 | Deployment and README | Pending | README present; no new Vercel deployment made in this task. |
 | 12 | Judge test account | Pending | Documented as pre-created; not verified here (credentials unavailable). |
-| 13 | Duplicate New list button removed from Dashboard top right | Pending | Screenshot after fix plus Angela Test 29. |
+| 13 | Duplicate New list button removed from Dashboard top right | Completed | Screenshot after fix plus Angela Test 29. |
 | 14 | Greeting shows Demo User, not test1 | Pending | Screenshot after fix plus Angela Test 30. |
 | 15 | Lists card removed from Overview | Pending | Screenshot after fix plus Angela Test 31. |
