@@ -1,8 +1,8 @@
-import {cleanup, render, screen} from '@testing-library/react';
+import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {act, type ReactNode} from 'react';
 import {MemoryRouter} from 'react-router-dom';
-import type {ReactNode} from 'react';
-import {afterEach, describe, expect, it} from 'vitest';
-import type {ProfileAdapter} from '../modules/profile/context';
+import {afterEach, describe, expect, it, vi} from 'vitest';
+import {useProfile, type ProfileAdapter} from '../modules/profile/context';
 import {ProfileProvider} from '../modules/profile/provider';
 import type {Profile} from '../modules/profile/types';
 import type {SessionAdapter} from '../modules/session/context';
@@ -56,13 +56,28 @@ const profileAdapter = (overrides: Partial<ProfileAdapter> = {}): ProfileAdapter
   updateName: async () => ({ok: true, value: profile}),
   ...overrides,
 });
-const renderWith = (page: ReactNode, profileFixture: ProfileAdapter = profileAdapter()) =>
+const findGreeting = (name: RegExp) =>
+  screen.findByRole('heading', {name}, {timeout: 5000});
+
+const RenameProbe = ({name}: {name: string}) => {
+  const {updateName} = useProfile();
+  return <button onClick={() => void updateName(name)}>{`rename-${name}`}</button>;
+};
+
+const renderWith = (
+  page: ReactNode,
+  profileFixture: ProfileAdapter = profileAdapter(),
+  extra?: ReactNode,
+) =>
   render(
     <ThemeProvider>
       <MemoryRouter>
         <SessionProvider adapter={session}>
           <ProfileProvider adapter={profileFixture}>
-            <WorkspaceProvider adapter={workspace}>{page}</WorkspaceProvider>
+            <WorkspaceProvider adapter={workspace}>
+              {page}
+              {extra}
+            </WorkspaceProvider>
           </ProfileProvider>
         </SessionProvider>
       </MemoryRouter>
@@ -70,10 +85,13 @@ const renderWith = (page: ReactNode, profileFixture: ProfileAdapter = profileAda
   );
 
 describe('dashboard feedback fixes', () => {
-  it('has one New list action, no Lists stat and greets by the profile name', async () => {
+  it('has one New list action, no Lists stat and greets by the full profile name', async () => {
     renderWith(<Dashboard />);
-    expect(await screen.findByRole('heading', {name: /Jordan/})).toBeTruthy();
-    expect(screen.queryByText('test1')).toBeNull();
+    const greeting = await findGreeting(/Jordan Lee/);
+    expect(greeting.textContent).toContain('Jordan Lee');
+    expect(greeting.textContent).not.toMatch(/^.*Jordan$/);
+    expect(greeting.textContent).not.toContain('test1');
+    expect(greeting.textContent).not.toContain('jordan@example.com');
     expect(screen.queryByText('Lists')).toBeNull();
     expect(screen.getAllByRole('button', {name: 'New list'})).toHaveLength(1);
     expect(screen.getByRole('heading', {name: 'Your lists'})).toBeTruthy();
@@ -84,6 +102,33 @@ describe('dashboard feedback fixes', () => {
     expect(screen.getByText('Loading your workspace…')).toBeTruthy();
     expect(screen.queryByRole('heading', {name: /test1/})).toBeNull();
   });
+
+  it('shows the full saved name immediately after an update and on a new session', async () => {
+    const updated = {...profile, name: 'Alex Morgan Jr'};
+    const updateName = vi.fn(async () => ({ok: true as const, value: updated}));
+    const view = renderWith(
+      <Dashboard />,
+      profileAdapter({updateName}),
+      <RenameProbe name="Alex Morgan Jr" />,
+    );
+    expect(await findGreeting(/Jordan Lee/)).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByText('rename-Alex Morgan Jr'));
+    });
+    expect(updateName).toHaveBeenCalledWith('Alex Morgan Jr');
+    expect(await findGreeting(/Alex Morgan Jr/)).toBeTruthy();
+    view.unmount();
+
+    renderWith(<Dashboard />, profileAdapter({load: async () => updated}));
+    expect(await findGreeting(/Alex Morgan Jr/)).toBeTruthy();
+  }, 15000);
+
+  it('greets gracefully when profile data is unavailable', async () => {
+    renderWith(<Dashboard />, profileAdapter({load: async () => ({ok: false, error: 'Offline'})}));
+    const greeting = await findGreeting(/there/);
+    expect(greeting.textContent).not.toContain('test1');
+    expect(greeting.textContent).not.toContain('jordan@example.com');
+  }, 15000);
 });
 
 describe('signup feedback fixes', () => {

@@ -26,15 +26,13 @@ import {TaskComposer} from '../components/tasks/TaskComposer';
 import {TaskRow} from '../components/tasks/TaskRow';
 import {PageState, WorkspaceError, WorkspaceLoading} from '../components/ui/WorkspaceStatus';
 import {useProfile} from '../modules/profile/context';
-import {useSession} from '../modules/session/context';
 import {useWorkspace} from '../modules/workspace/context';
 import {filterTasks, taskCounts} from '../modules/workspace/selectors';
 
 export default function Dashboard() {
-  const {user} = useSession();
   const {status: profileStatus, data: profile} = useProfile();
   const {status, data, error, refresh} = useWorkspace();
-  const firstName = (profile?.name ?? user?.name ?? 'there').split(' ')[0];
+  const displayName = (profile?.name ?? 'there').trim();
   const [now] = useState(() => new Date());
   const hour = now.getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
@@ -81,7 +79,7 @@ export default function Dashboard() {
               </HStack>
             </HStack>
             <HStack gap={2} vAlign="center" className="atf-greeting">
-              <Heading level={1} accessibilityLevel={1}>{greeting}, {firstName}</Heading>
+              <Heading level={1} accessibilityLevel={1}>{greeting}, {displayName}</Heading>
               <Icon icon={Sparkles} size="md" color="accent" className="atf-greeting-spark" />
             </HStack>
             <Text type="body" color="secondary">A clear view of what matters today.</Text>
