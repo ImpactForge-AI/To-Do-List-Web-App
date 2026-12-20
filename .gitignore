@@ -60,7 +60,6 @@ lerna-debug.log*
 # Backups, exports and development-only assets
 backups/
 exports/
-screenshots/
 *.zip
 *.tar
 *.tar.gz

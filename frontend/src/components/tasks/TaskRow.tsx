@@ -111,7 +111,7 @@ export function TaskRow({
           />
         </VStack>
         <VStack gap={0} className="atf-task-copy">
-          <Text weight="medium">{task.title}</Text>
+          <Text weight="medium" color={task.isCompleted ? 'secondary' : 'primary'}>{task.title}</Text>
           {task.description ? (
             <Text type="supporting" color="secondary" maxLines={1}>{task.description}</Text>
           ) : null}

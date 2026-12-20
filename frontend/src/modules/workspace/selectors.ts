@@ -36,7 +36,12 @@ export const filterTasks = (tasks: Task[], filter: TaskFilter, now = new Date())
 export const listProgress = (tasks: Task[], listId: string) => {
   const own = tasks.filter(t => t.listId === listId);
   const completed = own.filter(t => t.isCompleted).length;
-  return {completed, total: own.length, percent: own.length ? Math.round((completed / own.length) * 100) : 0};
+  return {
+    completed,
+    open: own.length - completed,
+    total: own.length,
+    percent: own.length ? Math.round((completed / own.length) * 100) : 0,
+  };
 };
 
 export const dueLabel = (dueAt: string, now = new Date()) =>

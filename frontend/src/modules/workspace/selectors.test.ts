@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {filterTasks, taskCounts} from './selectors';
+import {filterTasks, listProgress, taskCounts} from './selectors';
 import type {Task} from './types';
 
 const at = (day: string) => `${day}T09:00:00.000Z`;
@@ -43,6 +43,13 @@ describe('task counts', () => {
     expect(
       taskCounts([task('done', {isCompleted: true, dueAt: at('2026-12-01')})], now).overdue,
     ).toBe(0);
+  });
+});
+
+describe('list progress', () => {
+  it('counts open and completed tasks for one list, including the zero state', () => {
+    expect(listProgress(tasks, 'l1')).toEqual({completed: 1, open: 4, total: 5, percent: 20});
+    expect(listProgress([], 'l1')).toEqual({completed: 0, open: 0, total: 0, percent: 0});
   });
 });
 

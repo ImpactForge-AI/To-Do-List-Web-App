@@ -80,7 +80,7 @@ export default function ListDetails() {
   }
 
   const tasks = data.tasks.filter(task => task.listId === list.id);
-  const {completed, total, percent} = listProgress(data.tasks, list.id);
+  const {completed, open, total, percent} = listProgress(data.tasks, list.id);
   const visible = filterTasks(tasks, filter);
   const orderedIds = [...tasks].sort((a, b) => a.position - b.position).map(task => task.id);
 
@@ -167,7 +167,7 @@ export default function ListDetails() {
                   <Icon icon={CircleCheck} size="sm" color="accent" />
                   <Text weight="semibold">Progress</Text>
                 </HStack>
-                <Text type="supporting" color="secondary">{`${completed} of ${total} completed`}</Text>
+                <Text type="supporting" color="secondary">{`${open} open · ${completed} of ${total} completed`}</Text>
               </HStack>
               <ProgressBar
                 label="List completion"

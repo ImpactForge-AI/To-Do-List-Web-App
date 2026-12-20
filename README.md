@@ -2,21 +2,67 @@
 
 A multi-user to-do application built for the ATF AI Challenge. Each signed-in user gets a private workspace of lists and tasks backed by Supabase, with a dashboard, Today and Upcoming views, and dark/light/system appearance.
 
+## JUDGE SUMMARY
+
+Built by ImpactForge AI for ATF AI Challenge warm up.
+
+Live app: https://to-do-list-web-app-bice-one.vercel.app/
+
+Stack: React, Vite, TypeScript, Supabase PostgreSQL and Supabase Auth.
+
+Hosting: Vercel.
+
+Local run: See Local setup section.
+
+Known issues: See Known issues section.
+
+Test account: Shared privately in submission form only.
+
 ## Features
 
-- **Authentication and sessions** — email/password signup with confirmation, login, logout, persistent sessions across refresh, password reset/recovery, and a first-sign-in welcome route.
-- **Dashboard** — greeting with the user's full saved profile name, task statistics (total, active, completed, overdue), list cards with progress, up-next tasks, quick task creation, and clear empty states.
-- **Lists** — create, rename, edit description, delete with confirmation, show task counts/progress, and reorder with accessible up/down controls.
-- **Tasks** — create, edit title/description/due date, mark complete, reopen, delete with confirmation, reorder, and view completion status and due-date labels.
-- **Task organisation** — filter by all, active, completed and overdue, plus dedicated Today and Upcoming views derived from real deadlines.
-- **Profile** — read the user's `profiles` row from Supabase, edit and save the display name, and see read-only auth email.
-- **Settings** — dark, light and system appearance applied immediately and persisted locally; account information, real password change via Supabase Auth, and sign-out.
-- **Responsive design** — persistent sidebar at ≥1024px, mobile navigation drawer below, two-column phone stats, touch-friendly controls, reduced-motion support, and both built Astryx themes.
-- **Data isolation** — all lists and tasks are read and written through Supabase under row-level security (RLS); no demo data or mock account is used in the application.
+### Authentication and sessions
 
-## Screenshots
+Email/password signup with confirmation, login, logout, persistent sessions across refresh, password reset/recovery (email request, recovery callback and new-password form), and a first-sign-in welcome route.
 
-No application screenshots are committed in this repository at present. Captures should be added here when available; this document does not link to or invent assets that do not exist in the project.
+### Dashboard
+
+A greeting with the user's full saved profile name, task statistics (total, active, completed, overdue), list cards with progress, up-next tasks, quick task creation, and clear empty states.
+
+![Dashboard showing task overview statistics and list progress](screenshots/dashboard.png)
+
+### Lists and tasks
+
+Lists can be created, renamed, given a description, reordered with accessible up/down controls, and deleted with confirmation. Each list shows task counts, progress and a percentage.
+
+![Work list detail page showing list progress, the task composer, filters and task rows](screenshots/list-detail.png)
+
+The list detail page also displays a derived open-task count alongside completion progress. Tasks can be created, edited (title, description and due date), completed, reopened, reordered and deleted. Completed tasks are visually distinguished with secondary text and strikethrough without reducing readability, and reopening restores the open appearance. Destructive actions require explicit confirmation:
+
+![Delete confirmation dialog for a task](screenshots/delete-confirmation.png)
+
+### Task organisation
+
+Tasks can be filtered by all, active, completed and overdue within a list. Dedicated Today (open tasks due today) and Upcoming (open tasks due after today) views are derived from real deadlines.
+
+### Profile
+
+The profile page reads the user's `profiles` row from Supabase, lets them edit and save their display name, and shows their read-only authentication email.
+
+![Profile page showing account details and the edit profile action](screenshots/profile.png)
+
+### Settings
+
+Dark, light and system appearance options apply immediately and persist locally. Settings also shows account information and provides password change through Supabase Auth for the signed-in user, plus sign-out.
+
+![Settings page showing account details and the password change form](screenshots/settings.png)
+
+### Responsive design
+
+A persistent sidebar at ≥1024px, mobile navigation drawer below it, two-column phone stats, touch-friendly controls, reduced-motion support, and both built Astryx themes.
+
+### Data isolation
+
+All lists and tasks are read and written through Supabase under row-level security (RLS) policies defined in `backend/supabase/migrations`; no demo data or mock account is used in the application. The hosted Supabase project is configured with RLS enabled and ownership policies enforcing per-user data isolation.
 
 ## Technology stack
 
@@ -26,7 +72,7 @@ No application screenshots are committed in this repository at present. Captures
 | Design system | Astryx 0.7.22 (`@astryxdesign/core`, CLI, Matcha theme), Lucide icons |
 | Backend | Supabase PostgreSQL, Supabase Auth, `@supabase/supabase-js` |
 | Tests | Vitest, Testing Library, jsdom, oxlint |
-| Hosting target | Vercel (SPA rewrite to `/index.html`) |
+| Hosting | Vercel (SPA rewrite to `/index.html`) |
 
 There is no separate Express/FastAPI server. The browser talks to Supabase with the public publishable (anon) key; the service-role key is never shipped to the frontend.
 
@@ -65,6 +111,7 @@ To-Do-List-Web-App/
 ├── backend/supabase/
 │   ├── README.md                    dashboard configuration and local setup notes
 │   └── migrations/                  schema, RLS policies, triggers and reorder RPCs
+├── screenshots/                     screenshots used in this README
 ├── CHECKLIST.md                     requirements and verification status
 ├── README.md                        this document
 ├── AGENTS.md                        project guidance for AI agents
@@ -80,11 +127,13 @@ Prerequisites: **Node.js 22.13+** (Astryx CLI requirement) and npm. For database
 ```bash
 cd frontend
 npm install
-cp .env.example .env.local   # then fill in the two values described below
+cp .env.example .env.local   # on PowerShell: Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open the URL printed by Vite (normally `http://localhost:5173`). For a fresh database, apply the SQL in `backend/supabase/migrations/` and complete the dashboard configuration in `backend/supabase/README.md`.
+Then fill in the two values described below in `frontend/.env.local` and restart Vite. Open the URL printed by Vite (normally `http://localhost:5173`). For a fresh database, apply the SQL in `backend/supabase/migrations/` and complete the dashboard configuration in `backend/supabase/README.md`.
+
+Verification commands are listed under Testing. These local setup steps have not yet been independently tested by a second developer; independent setup verification is still pending.
 
 ### Environment variables
 
@@ -103,7 +152,7 @@ The schema has exactly three tables: `profiles`, `lists` and `tasks`. `lists.use
 
 RLS is enabled on all three tables. Policies restrict every read and write to `auth.uid()`: profiles are owner-only, lists require `user_id = auth.uid()`, and tasks require an owning list via `EXISTS (...)` with `WITH CHECK`. The `reorder_lists(ids uuid[])` and `reorder_tasks(list_id uuid, ids uuid[])` RPCs are `SECURITY INVOKER`, re-check ownership, and rewrite positions `1..n`. A database trigger creates a profile row for each new auth user.
 
-Email confirmation should stay enabled for normal signup. Configure the production Site URL and the localhost/Vercel preview redirect URLs (including `/auth/callback` and `/auth/reset-password`) in Supabase Auth. A pre-created, already-confirmed judge account is documented separately; its credentials are kept outside the repository.
+Email confirmation is enabled for normal signup. The production Site URL and localhost/Vercel preview redirect URLs (including `/auth/callback` and `/auth/reset-password`) are configured in Supabase Auth. Password recovery and judge account sign-in have been verified. Judge test credentials are shared privately in the submission form only and are kept outside the repository.
 
 ## Testing
 
@@ -117,14 +166,20 @@ npm run build                    # TypeScript check + production Vite build
 npx astryx doctor --built src    # design-system and theme guard
 ```
 
-`npm test` covers pure helpers, provider seams, Supabase adapters, dialogs and page behaviour with test doubles. There is no Playwright/E2E suite in `package.json`, and no CI workflow in this repository. Hosted Supabase and RLS verification remain manual steps: see `backend/supabase/README.md` and `CHECKLIST.md`.
+`npm test` covers pure helpers, provider seams, Supabase adapters, dialogs and page behaviour with test doubles.
+
+## KNOWN ISSUES
+
+No end to end test suite is present in this repository.
+
+No CI workflow is present in this repository.
+
+Independent local setup verification by a second developer is still pending.
 
 ## Production deployment
 
-The Vercel project should use `frontend` as its root directory, Framework Vite, build command `npm run build`, and output directory `dist`. `frontend/vercel.json` rewrites all paths to `/index.html` so React Router handles direct navigation. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for both Production and Preview, and allow the corresponding Supabase Auth redirect URLs.
-
-Deployment and live smoke testing are performed by the maintainer; this document does not assert that a particular live URL is currently up to date.
+Vercel is configured with root directory `frontend`, framework preset Vite, build command `npm run build`, and output directory `dist`. `frontend/vercel.json` rewrites all paths to `/index.html` so React Router handles direct navigation. The Production environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are configured, and the corresponding Supabase Auth redirect URLs are set for the deployment. Environment values are kept out of the repository.
 
 ## Project status and development
 
-Implementation status, including items still awaiting hosted verification, is recorded in [CHECKLIST.md](./CHECKLIST.md). Keep changes behind the existing provider interfaces, prefer Astryx components and tokens over raw elements or hard-coded colours, and run the checks above before handing work over. Do not commit `.env.local`, credentials, or private documentation; leave unrelated untracked files alone.
+Implementation status is recorded in [CHECKLIST.md](./CHECKLIST.md). Keep changes behind the existing provider interfaces, prefer Astryx components and tokens over raw elements or hard-coded colours, and run the checks above before handing work over. Do not commit `.env.local`, credentials, or private documentation; leave unrelated untracked files alone.
