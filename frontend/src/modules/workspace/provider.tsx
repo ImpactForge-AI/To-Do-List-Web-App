@@ -17,8 +17,18 @@ export function WorkspaceProvider({
   const [data, setData] = useState<WorkspaceData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    const result = await adapter.load();
+  // User-scoped state must not leak across accounts: reset during render
+  // when the signed-in user changes (the React-recommended alternative to
+  // synchronising state inside an effect).
+  const [previousUserId, setPreviousUserId] = useState(userId);
+  if (previousUserId !== userId) {
+    setPreviousUserId(userId);
+    setData(null);
+    setStatus('loading');
+    setError(null);
+  }
+
+  const applyLoadResult = (result: Awaited<ReturnType<typeof adapter.load>>) => {
     if ('ok' in result) {
       setStatus('error');
       setError(result.error);
@@ -27,18 +37,23 @@ export function WorkspaceProvider({
       setStatus('ready');
       setError(null);
     }
+  };
+
+  const refresh = useCallback(async () => {
+    applyLoadResult(await adapter.load());
   }, [adapter]);
 
   useEffect(() => {
-    if (sessionStatus === 'loading') return;
-    if (sessionStatus === 'anonymous' || !userId) {
-      setData(null);
-      setStatus('loading');
-      setError(null);
-      return;
-    }
-    void refresh();
-  }, [refresh, sessionStatus, userId]);
+    if (sessionStatus !== 'authenticated' || !userId) return;
+    let cancelled = false;
+    void (async () => {
+      const result = await adapter.load();
+      if (!cancelled) applyLoadResult(result);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [adapter, sessionStatus, userId]);
 
   const run = async <T,>(promise: Promise<Result<T>>, apply: (value: T) => void) => {
     const result = await promise;
