@@ -168,11 +168,11 @@ npx astryx doctor --built src    # design-system and theme guard
 
 `npm test` covers pure helpers, provider seams, Supabase adapters, dialogs and page behaviour with test doubles.
 
+GitHub Actions (`.github/workflows/ci.yml`) runs these checks on pushes and pull requests targeting `main`: Node.js 22 with npm caching, `npm ci`, `npm test`, `npx tsc -b`, `npm run lint`, and `npm run build`, all from `frontend/`.
+
 ## KNOWN ISSUES
 
 No end to end test suite is present in this repository.
-
-No CI workflow is present in this repository.
 
 Independent local setup verification by a second developer is still pending.
 
