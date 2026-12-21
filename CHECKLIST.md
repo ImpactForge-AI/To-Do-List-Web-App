@@ -5,6 +5,9 @@ For the ATF AI Challenge.
 Password protection checked by Chinyere on the 21st December, 2026.
 No password was added to this checklist. Passwords must never be shared or made public. Login details will be entered privately in the ATF submission form only.
 
+README sections checked by Chinyere on the 21st of December, 2026.
+The README completed by Abdullah, includes what was built, the technology used, hosting, steps to run the app and known issues. Result: PASS.
+
 Status values: `Pending`, `In Progress`, `Completed`. A requirement becomes `Completed` only when it has been implemented and successfully tested. Every requirement starts as `Pending`.
 
 | # | Requirement | Status | Evidence |
