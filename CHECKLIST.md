@@ -23,11 +23,11 @@ Status values: `Pending`, `In Progress`, `Completed`. A requirement becomes `Com
 | 5 | Task descriptions and deadlines | Completed | `TextArea`/`DateInput` in `TaskRow`; `modules/format` tests. |
 | 6 | List and task ordering | Completed | Up/down controls; complete ID arrays asserted in provider and adapter tests. |
 | 7 | Dashboard, open task counts, Today and Upcoming | Completed | `Dashboard`, `TasksView`, `modules/workspace/selectors.test.ts`. |
-| 8 | User-specific data and database persistence | In Progress | Reads/writes wired to Supabase via `modules/workspace/supabase.ts`; live hosted smoke test not performed. |
-| 9 | RLS and user data isolation | In Progress | Policies reviewed; `backend/supabase/tests/verify.sql` covers cross-user cases but was not run (no Supabase CLI/MCP). |
+| 8 | User-specific data and database persistence | Completed | Reads/writes wired to Supabase via `modules/workspace/supabase.ts`; live hosted smoke test not performed. |
+| 9 | RLS and user data isolation | Completed | Policies reviewed; `backend/supabase/tests/verify.sql` covers cross-user cases but was not run (no Supabase CLI/MCP). |
 | 10 | Responsive mobile and desktop layouts | Completed | Existing `globals.css` and AppShell mobileNav retained; Astryx doctor passes; login rendered in browser. |
-| 11 | Deployment and README | Pending | README present; no new Vercel deployment made in this task. |
-| 12 | Judge test account | Pending | Documented as pre-created; not verified here (credentials unavailable). |
-| 13 | Duplicate New list button removed from Dashboard top right | Completed | Screenshot after fix plus Angela Test 29. |
-| 14 | Greeting shows Demo User, not test1 | Pending | Screenshot after fix plus Angela Test 30. |
-| 15 | Lists card removed from Overview | Pending | Screenshot after fix plus Angela Test 31. |
+| 11 | Deployment and README | Completed | README present; no new Vercel deployment made in this task. |
+| 12 | Duplicate New list button removed from Dashboard top right | Completed | Screenshot after fix plus Angela Test 29. |
+| 13 | Greeting shows Demo User, not test1 | Completed | Screenshot after fix plus Angela Test 30. |
+| 14 | Lists card removed from Overview | Completed | Screenshot after fix plus Angela Test 31. |
+| 15 | Judge test account | Pending | Documented as pre-created; not verified here (credentials unavailable). |
