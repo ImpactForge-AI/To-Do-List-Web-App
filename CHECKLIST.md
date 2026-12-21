@@ -8,6 +8,10 @@ No password was added to this checklist. Passwords must never be shared or made 
 README sections checked by Chinyere on the 21st of December, 2026.
 The README completed by Abdullah, includes what was built, the technology used, hosting, steps to run the app and known issues. Result: PASS.
 
+Security checks completed by Chinyere on the 21st of December 2026.
+Supabase row level security, API protection, password storage, secrets search and HTTPS completed by Praise. Proof shared with the team. No secret value is stored in the repository. Passwords must never be shared or made public.
+
+
 Status values: `Pending`, `In Progress`, `Completed`. A requirement becomes `Completed` only when it has been implemented and successfully tested. Every requirement starts as `Pending`.
 
 | # | Requirement | Status | Evidence |
